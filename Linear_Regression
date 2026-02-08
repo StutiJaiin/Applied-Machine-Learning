@@ -1,0 +1,139 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+data = pd.read_csv("Housing.csv")
+
+print(data.head(10))
+
+#importing the dataset
+
+#selecting 4 features
+ 
+y = data["price"]
+
+x = data[["area", "bedrooms", "stories", "parking"]]
+
+print(x.head(10))
+
+print(y.head(10))
+
+#data pre processing
+ 
+X = x.values                            #independent variables
+Y = y.values                            #dependent variable
+
+#normalization
+
+X = (X - X.mean(axis=0)) / X.std(axis=0)
+
+#new value = (value - column average) / column spread
+
+#adding bias to add a base prize to add a constant value(or every column has at least 1)
+
+X = np.c_[np.ones(len(X)), X]                           #adding a column of 1s/the bias column along with the other features
+
+#initializing the parameters
+
+parameters = np.zeros(X.shape[1])                       #we are starting the parameters in every column from 0
+
+
+#prediction:
+#prediction = input*importance (hypothesis function)
+def predict(X, parameters):                             
+    return X.dot(parameters)                            #we are doing the dot product of the features(values of ) and the parameters
+
+Y_pred = predict(X, parameters)
+
+
+#defining the Mean Squared Error (MSE) loss function
+def mse_loss(Y, Y_pred):
+    m = len(Y)
+    return (1 / (2 * m)) * np.sum((Y_pred - Y) ** 2)
+
+#computing the gradient of the cost function
+def compute_gradient(X, Y, parameters):
+    m = len(Y)
+    Y_pred = X.dot(parameters)
+    gradient = (1 / m) * X.T.dot(Y_pred - Y)
+    return gradient
+
+#implementing gradient descent to update parameters
+def gradient_descent(X, Y, parameters, learning_rate, iterations):
+    cost_history = []
+
+    for i in range(iterations):
+        Y_pred = X.dot(parameters)
+        cost = mse_loss(Y, Y_pred)
+        gradient = compute_gradient(X, Y, parameters)
+        parameters = parameters - learning_rate * gradient
+        cost_history.append(cost)
+
+    return parameters, cost_history
+
+#setting learning rate and number of iterations
+learning_rate = 0.01
+iterations = 2000
+
+#training the linear regression model
+parameters, cost_history = gradient_descent(
+    X, Y, parameters, learning_rate, iterations
+)
+
+#extracting regression coefficients b0 to b4
+b0 = parameters[0]
+b1 = parameters[1]
+b2 = parameters[2]
+b3 = parameters[3]
+b4 = parameters[4]
+#printing the learned regression coefficients
+print("Regression Coefficients:")
+print("b0 (Intercept):", b0)
+print("b1 (Area):", b1)
+print("b2 (Bedrooms):", b2)
+print("b3 (Stories):", b3)
+print("b4 (Parking):", b4)
+
+#making final predictions using trained parameters
+Y_pred = predict(X, parameters)
+
+#computing Mean Absolute Error (MAE)
+def mae_loss(Y, Y_pred):
+    return np.mean(np.abs(Y - Y_pred))
+
+#computing Mean Absolute Error (MAE)
+def mae_loss(Y, Y_pred):
+    return np.mean(np.abs(Y - Y_pred))
+
+#computing Root Mean Squared Error (RMSE)
+def rmse_loss(Y, Y_pred):
+    return np.sqrt(np.mean((Y - Y_pred) ** 2))
+
+#evaluating model performance using different loss functions
+print("\nModel Performance:")
+print("MSE :", mse_loss(Y, Y_pred))
+print("MAE :", mae_loss(Y, Y_pred))
+print("RMSE:", rmse_loss(Y, Y_pred))
+
+
+
+
+plt.figure()
+
+#True vs Predicted points
+plt.scatter(Y, Y_pred, color="blue", label="Predicted values")
+
+#Ideal line (perfect prediction)
+plt.plot([Y.min(), Y.max()],
+         [Y.min(), Y.max()],
+         color="red",
+         label="Ideal (y = x)")
+
+plt.xlabel("True House Prices")
+plt.ylabel("Predicted House Prices")
+plt.title("True vs Predicted House Prices")
+plt.legend()
+plt.show()
+
+
+#the closer the model's predicted values (blye points) are to the ideal line (red line), the better the predictions
